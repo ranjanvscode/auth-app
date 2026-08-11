@@ -5,10 +5,7 @@ import com.submodule.auth.dto.request.LoginRequest;
 import com.submodule.auth.dto.request.LogoutRequest;
 import com.submodule.auth.dto.request.RefreshTokenRequest;
 import com.submodule.auth.dto.request.RegisterRequest;
-import com.submodule.auth.dto.response.AuthResponse;
-import com.submodule.auth.dto.response.MessageResponse;
-import com.submodule.auth.dto.response.TokenResponse;
-import com.submodule.auth.dto.response.UserResponse;
+import com.submodule.auth.dto.response.*;
 import com.submodule.auth.entity.Role;
 import com.submodule.auth.entity.User;
 import com.submodule.auth.exception.user.EmailAlreadyExistsException;
@@ -62,8 +59,39 @@ public class AuthServiceImpl implements AuthService {
         return userMapper.toResponse(savedUser);
     }
 
+//    @Override
+//    public AuthResponse login(LoginRequest request) {
+//
+//        Authentication authentication =
+//                authenticationManager.authenticate(
+//                        new UsernamePasswordAuthenticationToken(
+//                                request.email(),
+//                                request.password()
+//                        )
+//                );
+//
+//        User user = (User) authentication.getPrincipal();
+//
+//        String accessToken =
+//                jwtService.generateAccessToken(user);
+//
+//        String refreshToken =
+//                jwtService.generateRefreshToken(user);
+//
+//        refreshTokenService.save(
+//                user,
+//                refreshToken,
+//                jwtService.getExpiration(refreshToken)
+//        );
+//
+//        TokenResponse tokenResponse = jwtService.createTokenResponse(accessToken, refreshToken);
+//        UserResponse userResponse = userMapper.toResponse(user);
+//        return new AuthResponse(userResponse, tokenResponse);
+//    }
+
     @Override
-    public AuthResponse login(LoginRequest request) {
+    @Transactional
+    public AuthenticationResult login(LoginRequest request) {
 
         Authentication authentication =
                 authenticationManager.authenticate(
@@ -87,22 +115,71 @@ public class AuthServiceImpl implements AuthService {
                 jwtService.getExpiration(refreshToken)
         );
 
-        TokenResponse tokenResponse = jwtService.createTokenResponse(accessToken, refreshToken);
-        UserResponse userResponse = userMapper.toResponse(user);
-        return new AuthResponse(userResponse, tokenResponse);
+        TokenResponse tokenResponse =
+                jwtService.createTokenResponse(accessToken);
+
+        UserResponse userResponse =
+                userMapper.toResponse(user);
+
+        AuthResponse authResponse =
+                new AuthResponse(
+                        userResponse,
+                        tokenResponse
+                );
+
+        return new AuthenticationResult(
+                authResponse,
+                refreshToken
+        );
     }
 
+//    @Override
+//    public MessageResponse logout(LogoutRequest request) {
+//        refreshTokenService.revoke(request.refreshToken());
+//        return new MessageResponse("Logged out successfully.");
+//    }
 
     @Override
-    public MessageResponse logout(LogoutRequest request) {
-        refreshTokenService.revoke(request.refreshToken());
-        return new MessageResponse("Logged out successfully.");
+    @Transactional
+    public MessageResponse logout(String refreshToken) {
+
+        refreshTokenService.revoke(refreshToken);
+
+        return new MessageResponse(
+                "Logged out successfully."
+        );
     }
 
+//    @Override
+//    public TokenResponse refresh(RefreshTokenRequest request) {
+//        return refreshTokenService.rotate(
+//                request.refreshToken()
+//        );
+//    }
+
     @Override
-    public TokenResponse refresh(RefreshTokenRequest request) {
-        return refreshTokenService.rotate(
-                request.refreshToken()
+    public AuthenticationResult refresh(String refreshToken) {
+
+        TokenRotationResult result =
+                refreshTokenService.rotate(refreshToken);
+
+        TokenResponse tokenResponse =
+                jwtService.createTokenResponse(
+                        result.accessToken()
+                );
+
+        UserResponse userResponse =
+                userMapper.toResponse(result.user());
+
+        AuthResponse authResponse =
+                new AuthResponse(
+                        userResponse,
+                        tokenResponse
+                );
+
+        return new AuthenticationResult(
+                authResponse,
+                result.refreshToken()
         );
     }
 }

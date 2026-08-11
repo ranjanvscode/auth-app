@@ -1,12 +1,9 @@
 package com.submodule.auth.security.jwt;
 
-import com.submodule.auth.exception.jwt.ExpiredJwtTokenException;
 import com.submodule.auth.exception.jwt.InvalidJwtTokenException;
 import com.submodule.auth.security.user.CustomUserDetailsService;
 import io.jsonwebtoken.Claims;
-import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jws;
-import io.jsonwebtoken.JwtException;
 import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -73,13 +70,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                         );
 
                 //If you want request metadata for logging, auditing, fraud detection, or debugging.
-                authentication.setDetails(
-                        new WebAuthenticationDetailsSource()
-                                .buildDetails(request)
-                );
+                authentication.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
-                SecurityContextHolder.getContext()
-                        .setAuthentication(authentication);
+                SecurityContextHolder.getContext().setAuthentication(authentication);
             }
 
             filterChain.doFilter(request, response);

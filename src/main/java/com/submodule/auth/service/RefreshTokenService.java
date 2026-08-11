@@ -1,6 +1,7 @@
 package com.submodule.auth.service;
 
 import com.submodule.auth.dto.response.TokenResponse;
+import com.submodule.auth.dto.response.TokenRotationResult;
 import com.submodule.auth.entity.RefreshToken;
 import com.submodule.auth.entity.User;
 
@@ -20,5 +21,6 @@ public interface RefreshTokenService {
 
     void deleteExpiredTokens();
 
-    TokenResponse rotate(String refreshToken);
+//    TokenResponse rotate(String refreshToken);
+    TokenRotationResult rotate(String refreshToken);
 }

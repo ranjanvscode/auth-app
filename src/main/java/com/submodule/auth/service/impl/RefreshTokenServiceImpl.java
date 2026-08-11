@@ -1,6 +1,7 @@
 package com.submodule.auth.service.impl;
 
 import com.submodule.auth.dto.response.TokenResponse;
+import com.submodule.auth.dto.response.TokenRotationResult;
 import com.submodule.auth.entity.RefreshToken;
 import com.submodule.auth.entity.User;
 import com.submodule.auth.exception.jwt.InvalidJwtTokenException;
@@ -100,29 +101,59 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
         refreshTokenRepository.deleteByExpiresAtBefore(Instant.now());
     }
 
+//    @Override
+//    public TokenResponse rotate(String refreshToken) {
+//
+//        RefreshToken storedToken = validate(refreshToken);
+//
+//        User user = storedToken.getUser();
+//
+//        storedToken.setRevoked(true);
+//        refreshTokenRepository.save(storedToken);
+//
+//        String accessToken =
+//                jwtService.generateAccessToken(user);
+//
+//        String newRefreshToken =
+//                jwtService.generateRefreshToken(user);
+//
+//        save(
+//                user,
+//                newRefreshToken,
+//                jwtService.getExpiration(newRefreshToken)
+//        );
+//
+//        return jwtService.createTokenResponse(accessToken);
+//    }
+
     @Override
-    public TokenResponse rotate(String refreshToken) {
+    @Transactional
+    public TokenRotationResult rotate(String refreshToken) {
 
         RefreshToken storedToken = validate(refreshToken);
 
         User user = storedToken.getUser();
 
+        // Revoke old refresh token
         storedToken.setRevoked(true);
         refreshTokenRepository.save(storedToken);
 
+        // Generate new tokens
         String accessToken =
                 jwtService.generateAccessToken(user);
 
         String newRefreshToken =
                 jwtService.generateRefreshToken(user);
 
+        // Save new refresh token
         save(
                 user,
                 newRefreshToken,
                 jwtService.getExpiration(newRefreshToken)
         );
 
-        return jwtService.createTokenResponse(
+        return new TokenRotationResult(
+                user,
                 accessToken,
                 newRefreshToken
         );

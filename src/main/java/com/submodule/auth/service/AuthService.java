@@ -4,18 +4,20 @@ import com.submodule.auth.dto.request.LoginRequest;
 import com.submodule.auth.dto.request.LogoutRequest;
 import com.submodule.auth.dto.request.RefreshTokenRequest;
 import com.submodule.auth.dto.request.RegisterRequest;
-import com.submodule.auth.dto.response.AuthResponse;
-import com.submodule.auth.dto.response.MessageResponse;
-import com.submodule.auth.dto.response.TokenResponse;
-import com.submodule.auth.dto.response.UserResponse;
+import com.submodule.auth.dto.response.*;
 
 public interface AuthService {
 
     UserResponse register(RegisterRequest request);
 
-    AuthResponse login(LoginRequest request);
+    AuthenticationResult login(LoginRequest request);
 
-    MessageResponse logout(LogoutRequest request);
+//    AuthResponse login(LoginRequest request);
 
-    TokenResponse refresh(RefreshTokenRequest request);
+//    MessageResponse logout(LogoutRequest request);
+
+    MessageResponse logout(String refreshToken);
+
+//    TokenResponse refresh(RefreshTokenRequest request);
+    AuthenticationResult refresh(String request);
 }

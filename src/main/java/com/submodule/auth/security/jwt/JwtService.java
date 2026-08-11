@@ -68,7 +68,7 @@ public class JwtService {
                     .add(JwtConstants.CLAIM_ROLES, roles)
                     .add(JwtConstants.CLAIM_TOKEN_TYPE, TokenType.ACCESS.name())
                     .and()
-                    .signWith(secretKey)
+                .signWith(secretKey)
                 .compact();
     }
 
@@ -89,10 +89,10 @@ public class JwtService {
                 .compact();
     }
 
-    public TokenResponse createTokenResponse(String accessToken, String refreshToken) {
+    public TokenResponse createTokenResponse(String accessToken) {
         return new TokenResponse(
                 accessToken,
-                refreshToken,
+//                refreshToken,
                 JwtConstants.AUTH_SCHEME_BEARER,
                 accessTtlSeconds,
                 refreshTtlSeconds

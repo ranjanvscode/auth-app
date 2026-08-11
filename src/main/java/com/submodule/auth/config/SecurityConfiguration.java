@@ -1,6 +1,7 @@
 package com.submodule.auth.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.submodule.auth.security.jwt.JwtAccessDeniedHandler;
 import com.submodule.auth.security.jwt.JwtAuthenticationEntryPoint;
 import com.submodule.auth.security.jwt.JwtAuthenticationFilter;
 import com.submodule.auth.security.user.CustomUserDetailsService;
@@ -24,6 +25,7 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfiguration {
 
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
+    private final JwtAccessDeniedHandler  jwtAccessDeniedHandler;
     private final JwtAuthenticationFilter  jwtAuthenticationFilter;
     private final CustomUserDetailsService customUserDetailsService;
 
@@ -41,14 +43,19 @@ public class SecurityConfiguration {
                                 "/api/v1/auth/register",
                                 "/api/v1/auth/login",
                                 "/api/v1/auth/refresh",
-                                "/api/v1/auth/logout"
+                                "/api/v1/auth/logout",
+                                "/swagger-ui/**",
+                                "/swagger-ui.html",
+                                "/v3/api-docs/**"
                         ).permitAll()
                         .anyRequest().authenticated())
 
                 .authenticationProvider(authenticationProvider(customUserDetailsService,passwordEncoder()))
 
-                .exceptionHandling(ex ->
-                        ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(jwtAuthenticationEntryPoint)
+                        .accessDeniedHandler(jwtAccessDeniedHandler))
+
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
