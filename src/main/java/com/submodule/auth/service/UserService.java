@@ -1,12 +1,12 @@
 package com.submodule.auth.service;
 
 import com.submodule.auth.dto.UserDto;
-import com.submodule.auth.dto.request.RegisterRequest;
 import com.submodule.auth.dto.request.UpdateUserRequest;
 import com.submodule.auth.dto.response.UserResponse;
-import com.submodule.auth.entity.User;
+import com.submodule.auth.enums.Provider;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 
-import java.util.List;
 
 public interface UserService{
 
@@ -15,7 +15,14 @@ public interface UserService{
     UserDto getUser(UserDto userDto);
     UserResponse getUserById(String userId);
     UserResponse getUserByEmail(String email);
-    List<UserResponse> getAllUsers();
     boolean isUserExistByEmail(String email);
     boolean isUserExistById(String id);
+    Page<UserResponse> getUsers(
+            String search,
+            Provider provider,
+            Boolean enabled,
+            Boolean emailVerified,
+            Boolean phoneVerified,
+            Pageable pageable
+    );
 }

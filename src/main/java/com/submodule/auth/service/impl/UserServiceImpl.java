@@ -1,22 +1,23 @@
 package com.submodule.auth.service.impl;
 
 import com.submodule.auth.dto.UserDto;
-import com.submodule.auth.dto.request.RegisterRequest;
 import com.submodule.auth.dto.request.UpdateUserRequest;
 import com.submodule.auth.dto.response.UserResponse;
 import com.submodule.auth.entity.User;
-import com.submodule.auth.exception.user.EmailAlreadyExistsException;
 import com.submodule.auth.exception.user.UserNotFoundException;
 import com.submodule.auth.util.UserHelper;
 import com.submodule.auth.mapper.UserMapper;
 import com.submodule.auth.repository.UserRepository;
 import com.submodule.auth.service.UserService;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import com.submodule.auth.enums.Provider;
+import com.submodule.auth.specification.UserSpecification;
+import org.springframework.data.jpa.domain.Specification;
 
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -79,11 +80,6 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public List<UserResponse> getAllUsers() {
-        return userMapper.toResponseList(userRepository.findAll());
-    }
-
-    @Override
     public boolean isUserExistByEmail(String email) {
         return userRepository.findByEmail(email).isPresent();
     }
@@ -91,5 +87,27 @@ public class UserServiceImpl implements UserService {
     @Override
     public boolean isUserExistById(String id) {
         return userRepository.findById(UserHelper.fromStringToUUID(id)).isPresent();
+    }
+
+    @Transactional(readOnly = true)
+    public Page<UserResponse> getUsers(
+            String search,
+            Provider provider,
+            Boolean enabled,
+            Boolean emailVerified,
+            Boolean phoneVerified,
+            Pageable pageable
+    ) {
+
+        Specification<User> specification =
+                UserSpecification.search(search)
+                        .and(UserSpecification.provider(provider))
+                        .and(UserSpecification.enabled(enabled))
+                        .and(UserSpecification.emailVerified(emailVerified))
+                        .and(UserSpecification.phoneVerified(phoneVerified));
+
+        return userRepository
+                .findAll(specification, pageable)
+                .map(userMapper::toResponse);
     }
 }

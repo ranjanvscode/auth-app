@@ -1,6 +1,5 @@
 package com.submodule.auth.security.user;
 
-import com.submodule.auth.entity.User;
 import com.submodule.auth.exception.user.UserNotFoundException;
 import com.submodule.auth.repository.UserRepository;
 import lombok.RequiredArgsConstructor;

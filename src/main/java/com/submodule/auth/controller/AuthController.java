@@ -1,16 +1,11 @@
 package com.submodule.auth.controller;
 
 import com.submodule.auth.dto.request.LoginRequest;
-import com.submodule.auth.dto.request.LogoutRequest;
-import com.submodule.auth.dto.request.RefreshTokenRequest;
 import com.submodule.auth.dto.request.RegisterRequest;
 import com.submodule.auth.dto.response.*;
 import com.submodule.auth.exception.jwt.InvalidJwtTokenException;
-import com.submodule.auth.mapper.UserMapper;
-import com.submodule.auth.security.jwt.JwtService;
 import com.submodule.auth.service.AuthService;
 import com.submodule.auth.service.CookieService;
-import com.submodule.auth.service.RefreshTokenService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
@@ -18,9 +13,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -36,12 +28,6 @@ public class AuthController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(registerRequest));
     }
-
-//    @PostMapping("/login")
-//    public ResponseEntity<AuthResponse> login(
-//            @Valid @RequestBody LoginRequest request) {
-//        return ResponseEntity.ok(authService.login(request));
-//    }
 
     @PostMapping("/login")
     public ResponseEntity<AuthResponse> login(
@@ -62,11 +48,6 @@ public class AuthController {
                 )
                 .body(result.response());
     }
-
-//    @PostMapping("/refresh")
-//    public ResponseEntity<TokenResponse> refresh(@Valid @RequestBody RefreshTokenRequest  refreshTokenRequest) {
-//        return ResponseEntity.ok(authService.refresh(refreshTokenRequest));
-//    }
 
     @PostMapping("/refresh")
     public ResponseEntity<AuthResponse> refresh(HttpServletRequest request) {
@@ -95,14 +76,6 @@ public class AuthController {
                 )
                 .body(result.response());
     }
-
-//    @PostMapping("/logout")
-//    public ResponseEntity<MessageResponse> logout(@Valid @RequestBody LogoutRequest request) {
-//
-//        MessageResponse response = authService.logout(request);
-//
-//        return ResponseEntity.ok(response);
-//    }
 
     @PostMapping("/logout")
     public ResponseEntity<MessageResponse> logout(HttpServletRequest request) {

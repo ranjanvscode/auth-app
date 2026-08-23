@@ -21,6 +21,5 @@ public interface RefreshTokenService {
 
     void deleteExpiredTokens();
 
-//    TokenResponse rotate(String refreshToken);
     TokenRotationResult rotate(String refreshToken);
 }

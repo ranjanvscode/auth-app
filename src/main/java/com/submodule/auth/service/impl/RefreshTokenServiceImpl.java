@@ -1,6 +1,5 @@
 package com.submodule.auth.service.impl;
 
-import com.submodule.auth.dto.response.TokenResponse;
 import com.submodule.auth.dto.response.TokenRotationResult;
 import com.submodule.auth.entity.RefreshToken;
 import com.submodule.auth.entity.User;
@@ -16,7 +15,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor

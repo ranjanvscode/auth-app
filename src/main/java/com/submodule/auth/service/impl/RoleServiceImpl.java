@@ -4,7 +4,6 @@ import com.submodule.auth.entity.Role;
 import com.submodule.auth.entity.User;
 import com.submodule.auth.enums.RoleName;
 import com.submodule.auth.exception.role.RoleNotFoundException;
-import com.submodule.auth.exception.user.UserNotFoundException;
 import com.submodule.auth.repository.RoleRepository;
 import com.submodule.auth.repository.UserRepository;
 import com.submodule.auth.service.RoleService;
